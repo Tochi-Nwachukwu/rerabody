@@ -142,25 +142,25 @@ const PRODUCT_PHOTOS: Record<
   "vanilla-body-butter": {
     width: 1441,
     height: 2000,
-    bytes: 132150,
+    bytes: 131834,
     alt: "Rera Vanilla body butter, 16 oz jar with a gold label, among dried roses",
   },
   "lemon-dream-body-butter": {
     width: 2000,
     height: 1739,
-    bytes: 201460,
+    bytes: 191412,
     alt: "Rera Lemon Dream body butter, 16 oz jar on a wooden slab with lemons and almonds",
   },
   "cranberry-fig-lavender-body-butter": {
     width: 2000,
     height: 1095,
-    bytes: 164320,
+    bytes: 163340,
     alt: "Rera Cranberry Fig + Lavender body butter, 16 oz jar among dried grasses and seed pods",
   },
   "true-blue-body-butter": {
     width: 1351,
     height: 2000,
-    bytes: 114250,
+    bytes: 117466,
     alt: "Rera True Blue body butter, 8 oz jar with a blue label, resting in rippling water",
   },
   "purple-geo-robe": {
@@ -184,7 +184,7 @@ const PRODUCT_PHOTOS: Record<
   "mustard-botanical-gift-set": {
     width: 1228,
     height: 1536,
-    bytes: 251280,
+    bytes: 250004,
     alt: "Rera gift box with a folded Mustard Botanical robe and a 16 oz jar of Lemon Dream body butter",
   },
 };
@@ -398,7 +398,7 @@ async function seedHomeSections(
       "rera-body-butters.webp",
       2560,
       1429,
-      224712,
+      221636,
       "Rera body butters in Cranberry Fig + Lavender, True Blue, Vanilla and Lemon Dream, on stone and wood with lemons and dried roses",
     ),
     await marketing(
@@ -412,7 +412,7 @@ async function seedHomeSections(
       "rera-gift-set.webp",
       2560,
       1442,
-      198758,
+      197568,
       "Rera gift box with a folded Mustard Botanical robe and a jar of Lemon Dream body butter",
     ),
   ];
