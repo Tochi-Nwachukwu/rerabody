@@ -18,7 +18,7 @@ test("a customer reviews a delivered product and it appears after the admin appr
   const email = uniqueEmail("reviewer");
   await registerAndVerify(page, email);
 
-  await addProductToCart(page, "green-leaf-robe");
+  await addProductToCart(page, "lemon-dream-body-butter");
   await page.goto("/checkout");
   await fillCheckoutAddress(page);
   await page.getByRole("button", { name: "Pay now" }).click();
@@ -32,14 +32,14 @@ test("a customer reviews a delivered product and it appears after the admin appr
   await sql(`UPDATE "Order" SET status = 'DELIVERED' WHERE id = $1`, [order.id]);
 
   await page.goto(`/account/orders/${order.id}`);
-  await page.getByRole("link", { name: "Review Green Leaf Robe" }).click();
+  await page.getByRole("link", { name: "Review Lemon Dream Body Butter" }).click();
   await page.getByRole("radio", { name: "5 stars" }).click();
   await page.getByLabel("Your review").fill("Beautiful print and a great fit. Would buy again.");
   await page.getByRole("button", { name: "Submit review" }).click();
   await expect(page.getByText("Your review is waiting for approval")).toBeVisible();
 
   // Hidden until approved.
-  await page.goto("/products/green-leaf-robe");
+  await page.goto("/products/lemon-dream-body-butter");
   await expect(page.locator("#reviews").filter({ visible: true }).first()).toBeVisible();
   await expect(page.locator("#reviews").getByText("Beautiful print and a great fit")).toHaveCount(
     0,
@@ -53,7 +53,7 @@ test("a customer reviews a delivered product and it appears after the admin appr
   await expect(admin.getByText("Review approved and published")).toBeVisible();
   await admin.close();
 
-  await page.goto("/products/green-leaf-robe");
+  await page.goto("/products/lemon-dream-body-butter");
   await expect(
     page
       .getByText("Beautiful print and a great fit. Would buy again.")
@@ -62,7 +62,7 @@ test("a customer reviews a delivered product and it appears after the admin appr
   ).toBeVisible();
   await expect(page.getByText("Verified buyer").filter({ visible: true }).first()).toBeVisible();
   const [p] = await sql<{ ratingCount: number }>(
-    `SELECT "ratingCount" FROM "Product" WHERE slug = 'green-leaf-robe'`,
+    `SELECT "ratingCount" FROM "Product" WHERE slug = 'lemon-dream-body-butter'`,
   );
   expect(p.ratingCount).toBeGreaterThanOrEqual(1);
 });

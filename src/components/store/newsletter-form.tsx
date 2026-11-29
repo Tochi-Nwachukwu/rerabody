@@ -6,14 +6,29 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { subscribeAction } from "@/server/actions/newsletter";
 
-export function NewsletterForm({ compact = false }: { compact?: boolean }) {
+export function NewsletterForm({
+  compact = false,
+  id,
+  label = "Get news and offers by email",
+  buttonLabel = "Join",
+  doneMessage = "Thank you. Please check your inbox for a welcome email.",
+  note = "Unsubscribe any time with one click.",
+}: {
+  compact?: boolean;
+  id?: string;
+  label?: string;
+  buttonLabel?: string;
+  doneMessage?: string;
+  note?: string;
+}) {
+  const inputId = id ?? (compact ? "newsletter-footer" : "newsletter-home");
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const [message, setMessage] = useState("");
   if (state === "done") {
     return (
       <p role="status" className="text-sm">
-        Thank you. Please check your inbox for a welcome email.
+        {doneMessage}
       </p>
     );
   }
@@ -31,15 +46,12 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
         }
       }}
     >
-      <label
-        htmlFor={compact ? "newsletter-footer" : "newsletter-home"}
-        className="text-sm font-medium"
-      >
-        Get news and offers by email
+      <label htmlFor={inputId} className="text-sm font-medium">
+        {label}
       </label>
       <div className="flex gap-2">
         <Input
-          id={compact ? "newsletter-footer" : "newsletter-home"}
+          id={inputId}
           type="email"
           required
           autoComplete="email"
@@ -49,7 +61,7 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
           className="bg-background"
         />
         <Button type="submit" disabled={state === "busy"}>
-          {state === "busy" ? "Joining…" : "Join"}
+          {state === "busy" ? "Sending…" : buttonLabel}
         </Button>
       </div>
       {state === "error" ? (
@@ -57,7 +69,7 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
           {message}
         </p>
       ) : (
-        <p className="text-muted-foreground text-xs">Unsubscribe any time with one click.</p>
+        <p className="text-muted-foreground text-xs">{note}</p>
       )}
     </form>
   );

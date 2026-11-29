@@ -87,6 +87,8 @@ export const productSchema = z
     name: z.string().trim().min(1, "Enter a product name").max(120),
     slug: slugSchema,
     status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),
+    /** Shown in the shop but not for sale yet. */
+    comingSoon: z.boolean().default(false),
     categoryId: z.string().nullable(),
     collectionIds: z.array(z.string()).max(50),
     description: richTextSchema,

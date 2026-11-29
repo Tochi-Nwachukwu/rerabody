@@ -109,6 +109,7 @@ async function Product({ params, searchParams }: PageProps<"/products/[slug]">) 
         variants={product.variants}
         currency={currency}
         initialVariantId={typeof sp.variant === "string" ? sp.variant : undefined}
+        comingSoon={product.comingSoon}
         header={
           <div className="flex flex-col gap-2">
             <h1 className="font-heading text-4xl leading-tight font-medium">{product.name}</h1>
@@ -188,9 +189,10 @@ function ProductJsonLd({ product, currency }: { product: ProductDetail; currency
       lowPrice: price(Math.min(...prices)),
       highPrice: price(Math.max(...prices)),
       offerCount: product.variants.length,
-      availability: product.variants.some((v) => v.stock > 0)
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
+      availability:
+        !product.comingSoon && product.variants.some((v) => v.stock > 0)
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
     },
     ...(product.ratingCount > 0
       ? {

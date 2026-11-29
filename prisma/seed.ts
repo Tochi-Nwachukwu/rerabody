@@ -132,6 +132,8 @@ type SeedProduct = {
   variants: SeedVariant[];
   /** Defaults to PUBLISHED. */
   status?: "DRAFT" | "PUBLISHED";
+  /** Shown in the shop but not for sale yet. */
+  comingSoon?: boolean;
 };
 
 // Real product photos, served from public/products/ (optimised WebP).
@@ -224,6 +226,8 @@ function loungewear(
     name,
     category: "loungewear",
     collections: ["loungewear"],
+    // Not in stock yet (client, 2026-11-29): shown with "Coming soon" and a Notify me form.
+    comingSoon: true,
     options: [{ name: "Size", values: ["Free size"] }],
     variants: [{ sku: `${sku}-FS`, optionValues: { Size: "Free size" }, price, stock }],
   };
@@ -298,6 +302,7 @@ async function seedCatalogue() {
         slug: p.slug,
         name: p.name,
         status: p.status ?? "PUBLISHED",
+        comingSoon: p.comingSoon ?? false,
         categoryId: categoryIds[p.category],
         description: PRODUCT_COPY[p.slug].description,
         specs: PRODUCT_COPY[p.slug].specs,

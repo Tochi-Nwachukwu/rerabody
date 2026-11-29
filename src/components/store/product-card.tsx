@@ -51,7 +51,11 @@ export function ProductCard({
           </div>
         )}
         <div className="absolute top-2 left-2 flex flex-col gap-1">
-          {!product.inStock ? (
+          {product.comingSoon ? (
+            <span className="bg-background/90 rounded px-2 py-0.5 text-xs font-medium">
+              Coming soon
+            </span>
+          ) : !product.inStock ? (
             <span className="bg-background/90 rounded px-2 py-0.5 text-xs font-medium">
               Sold out
             </span>

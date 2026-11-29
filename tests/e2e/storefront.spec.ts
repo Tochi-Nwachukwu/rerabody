@@ -62,3 +62,15 @@ test("product page shows variant price and stock state", async ({ page }) => {
   await expect(page).toHaveURL(/variant=/);
   await expect(page.getByText("$18.00").filter({ visible: true }).first()).toBeVisible();
 });
+
+test("loungewear is shown as coming soon with a notify form and no add to cart", async ({
+  page,
+}) => {
+  await page.goto("/collections/loungewear");
+  await expect(page.getByText("Coming soon").first()).toBeVisible();
+  await page.goto("/products/purple-geo-robe");
+  await expect(page.getByRole("heading", { level: 1, name: "Purple Geo Robe" })).toBeVisible();
+  await expect(page.getByText("Coming soon").filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add to cart" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Notify me" })).toBeVisible();
+});

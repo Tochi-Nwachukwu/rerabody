@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { NewsletterForm } from "@/components/store/newsletter-form";
 
 import { AddToCartButton } from "./cart/add-to-cart-button";
 import { Price } from "./price";
@@ -37,6 +38,7 @@ export function ProductView({
   currency,
   initialVariantId,
   header,
+  comingSoon = false,
 }: {
   name: string;
   images: GalleryImage[];
@@ -45,6 +47,8 @@ export function ProductView({
   currency: string;
   initialVariantId?: string;
   header: ReactNode;
+  /** Shown but not for sale yet: no Add to cart, a "Notify me" form instead. */
+  comingSoon?: boolean;
 }) {
   const initial =
     variants.find((v) => v.id === initialVariantId) ??
@@ -90,7 +94,7 @@ export function ProductView({
     return { exists: candidates.length > 0, inStock: candidates.some((v) => v.stock > 0) };
   }
 
-  const state = stockState(variant);
+  const state = comingSoon ? { label: "Coming soon", tone: "muted" as const } : stockState(variant);
   const maxQty = variant ? Math.max(1, Math.min(variant.stock, 20)) : 1;
 
   return (
@@ -154,7 +158,18 @@ export function ProductView({
         >
           {state.label}
         </p>
-        {variant && variant.stock > 0 ? (
+        {comingSoon ? (
+          <div className="bg-muted/40 rounded-lg border p-4">
+            <NewsletterForm
+              compact
+              id="notify-me"
+              label="Get an email when it's available"
+              buttonLabel="Notify me"
+              doneMessage="Thank you. We'll email you when it's available."
+              note="You'll also get our newsletter. Unsubscribe any time with one click."
+            />
+          </div>
+        ) : variant && variant.stock > 0 ? (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div
               className="flex w-fit items-center rounded-lg border"

@@ -58,6 +58,7 @@ export async function createOrderFromCart(
     const label = variantLabel(v.optionValues as Record<string, string>);
     if (!v.isActive || v.product.status !== "PUBLISHED")
       problems.push(`${v.product.name} is no longer available.`);
+    else if (v.product.comingSoon) problems.push(`${v.product.name} is not for sale yet.`);
     else if (v.stock < item.quantity)
       problems.push(
         v.stock === 0

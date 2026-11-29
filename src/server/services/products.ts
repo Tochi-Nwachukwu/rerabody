@@ -32,6 +32,7 @@ export async function saveProduct(
         name: input.name,
         slug: input.slug,
         status: input.status,
+        comingSoon: input.comingSoon,
         categoryId: input.categoryId,
         description: json(input.description),
         specs: json(input.specs),

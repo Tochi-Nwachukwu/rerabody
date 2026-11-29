@@ -530,6 +530,20 @@ export function ProductEditor({
                 <option value="ARCHIVED">Archived (hidden, history kept)</option>
               </select>
             </Field>
+            <label className="flex items-start justify-between gap-3 text-sm">
+              <span>
+                <span className="block font-medium">Coming soon</span>
+                <span className="text-muted-foreground block text-xs">
+                  Shown in the shop with a “Notify me” form instead of Add to cart. Turn off when it
+                  is ready to sell.
+                </span>
+              </span>
+              <Switch
+                aria-label="Coming soon"
+                checked={!!state.comingSoon}
+                onCheckedChange={(c) => set("comingSoon", c)}
+              />
+            </label>
             {initial.id ? (
               <Link
                 href={`/products/${initial.slug}${initial.status === "PUBLISHED" ? "" : "?preview=1"}`}

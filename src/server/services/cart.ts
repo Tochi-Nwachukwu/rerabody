@@ -66,6 +66,7 @@ const cartInclude = {
               name: true,
               slug: true,
               status: true,
+              comingSoon: true,
               categoryId: true,
               images: {
                 orderBy: [{ isCover: "desc" }, { position: "asc" }],
@@ -115,11 +116,12 @@ async function purchasableVariant(db: Db, variantId: string) {
       price: true,
       stock: true,
       isActive: true,
-      product: { select: { status: true, name: true } },
+      product: { select: { status: true, name: true, comingSoon: true } },
     },
   });
   if (!v || !v.isActive || v.product.status !== "PUBLISHED")
     throw new UserError("This item is no longer available.");
+  if (v.product.comingSoon) throw new UserError("This is coming soon and not for sale yet.");
   return v;
 }
 
@@ -217,6 +219,11 @@ export async function loadCart(
     if (!v.isActive || v.product.status !== "PUBLISHED") {
       await db.cartItem.delete({ where: { id: item.id } });
       notices.push(`${name} is no longer available and was removed.`);
+      continue;
+    }
+    if (v.product.comingSoon) {
+      await db.cartItem.delete({ where: { id: item.id } });
+      notices.push(`${name} is coming soon and not for sale yet, so it was removed.`);
       continue;
     }
     const limit = Math.min(v.stock, MAX_LINE_QUANTITY);

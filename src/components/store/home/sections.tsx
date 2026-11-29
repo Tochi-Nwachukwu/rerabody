@@ -187,6 +187,8 @@ function FeaturedProduct({ d, ctx }: { d: SectionData<"FEATURED_PRODUCT">; ctx: 
   const p = ctx.cards.find((c) => c.id === d.productId);
   if (!p) return null;
   const img = (d.imageId && ctx.media.get(d.imageId)) || p.image;
+  // A coming-soon product always says so, whatever badge the section was given.
+  const badge = p.comingSoon ? "Coming soon" : d.badge;
   return (
     <section className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-14 sm:px-6 md:grid-cols-2">
       <div className="bg-secondary relative aspect-square overflow-hidden rounded-xl">
@@ -199,9 +201,9 @@ function FeaturedProduct({ d, ctx }: { d: SectionData<"FEATURED_PRODUCT">; ctx: 
             className="object-cover"
           />
         ) : null}
-        {d.badge ? (
+        {badge ? (
           <span className="bg-background absolute top-4 left-4 rounded-full px-3 py-1 text-sm font-medium">
-            {d.badge}
+            {badge}
           </span>
         ) : null}
       </div>
@@ -217,7 +219,10 @@ function FeaturedProduct({ d, ctx }: { d: SectionData<"FEATURED_PRODUCT">; ctx: 
           currency={ctx.currency}
           className="text-lg"
         />
-        <CtaButton label="Shop now" href={`/products/${p.slug}`} />
+        <CtaButton
+          label={p.comingSoon ? "Get notified" : "Shop now"}
+          href={`/products/${p.slug}`}
+        />
       </div>
     </section>
   );

@@ -88,6 +88,20 @@ describe("cart", () => {
     expect(after.notices[0]).toMatch(/no longer available/);
   });
 
+  it("refuses coming-soon products and drops them from existing carts", async () => {
+    const p = await createProduct({ variants: [{ stock: 5, price: 5800 }] });
+    const id = { userId: null, guestToken: "soon" };
+    await addToCart(testDb, id, { variantId: p.variants[0].id, quantity: 1 });
+    await testDb.product.update({ where: { id: p.id }, data: { comingSoon: true } });
+
+    const cart = await loadCart(testDb, id, { now, format: fmt });
+    expect(cart.lines).toHaveLength(0);
+    expect(cart.notices[0]).toMatch(/coming soon/);
+    await expect(
+      addToCart(testDb, id, { variantId: p.variants[0].id, quantity: 1 }),
+    ).rejects.toThrow(/coming soon/);
+  });
+
   it("merges a guest cart into the account cart on sign in", async () => {
     const a = await createProduct({ variants: [{ stock: 4 }] });
     const b = await createProduct({ variants: [{ stock: 10 }] });

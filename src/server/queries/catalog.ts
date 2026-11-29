@@ -18,6 +18,8 @@ export type ProductCard = {
   compareAtPrice: number | null;
   onSale: boolean;
   inStock: boolean;
+  /** Shown but not for sale yet. */
+  comingSoon: boolean;
   ratingAverage: number;
   ratingCount: number;
   createdAt: string;
@@ -61,7 +63,8 @@ function toCard(p: CardRow, salesRank = 0): ProductCard | null {
         ? cheapest.compareAtPrice
         : null,
     onSale,
-    inStock: p.variants.some((v) => v.stock > 0),
+    inStock: !p.comingSoon && p.variants.some((v) => v.stock > 0),
+    comingSoon: p.comingSoon,
     ratingAverage: p.ratingAverage,
     ratingCount: p.ratingCount,
     createdAt: p.createdAt.toISOString(),
@@ -172,6 +175,7 @@ async function loadProductDetail(where: Prisma.ProductWhereUniqueInput) {
     slug: p.slug,
     name: p.name,
     status: p.status,
+    comingSoon: p.comingSoon,
     description: p.description,
     specs: p.specs,
     sizeGuide: p.sizeGuide,

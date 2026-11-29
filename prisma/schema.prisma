@@ -121,19 +121,19 @@ model User {
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
 
-  role                Role?              @relation(fields: [roleId], references: [id], onDelete: Restrict)
-  sessions            Session[]
-  accounts            Account[]
-  addresses           Address[]
-  cart                Cart?
-  orders              Order[]
-  orderStatusEvents   OrderStatusEvent[]
-  orderNotes          OrderNote[]
-  inventoryMovements  InventoryMovement[]
-  couponRedemptions   CouponRedemption[]
-  reviews             Review[]
-  ticketMessages      TicketMessage[]
-  auditLogs           AuditLog[]
+  role               Role?               @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  sessions           Session[]
+  accounts           Account[]
+  addresses          Address[]
+  cart               Cart?
+  orders             Order[]
+  orderStatusEvents  OrderStatusEvent[]
+  orderNotes         OrderNote[]
+  inventoryMovements InventoryMovement[]
+  couponRedemptions  CouponRedemption[]
+  reviews            Review[]
+  ticketMessages     TicketMessage[]
+  auditLogs          AuditLog[]
 
   @@index([roleId])
   @@index([status])
@@ -336,22 +336,24 @@ model CollectionProduct {
 }
 
 model Product {
-  id              String        @id @default(cuid())
+  id              String                   @id @default(cuid())
   name            String
-  slug            String        @unique
+  slug            String                   @unique
   description     Json? // Tiptap JSON
   specs           Json? // Tiptap JSON or key/value list
   sizeGuide       Json? // Tiptap JSON
   categoryId      String?
-  status          ProductStatus @default(DRAFT)
+  status          ProductStatus            @default(DRAFT)
+  // Shown in the shop but not for sale yet: "Coming soon" instead of Add to cart.
+  comingSoon      Boolean                  @default(false)
   metaTitle       String?
   metaDescription String?
-  ratingAverage   Float         @default(0)
-  ratingCount     Int           @default(0)
+  ratingAverage   Float                    @default(0)
+  ratingCount     Int                      @default(0)
   // Maintained by a trigger (see the init migration): weighted tsvector over name and description text.
   searchVector    Unsupported("tsvector")?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
 
   category    Category?           @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   collections CollectionProduct[]
@@ -471,14 +473,14 @@ model Cart {
 }
 
 model CartItem {
-  id        String   @id @default(cuid())
-  cartId    String
-  variantId String
-  quantity  Int
+  id            String   @id @default(cuid())
+  cartId        String
+  variantId     String
+  quantity      Int
   // Price the customer last saw, so a changed price can be flagged on the next cart load.
   lastSeenPrice Int
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   cart    Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
   variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
