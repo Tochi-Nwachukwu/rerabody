@@ -6,12 +6,12 @@ export const SITE_TITLE = "Rera Body | Rich Body Butters & Elegant Women’s Lou
 export const SITE_DESCRIPTION =
   "Nourish and soften your skin with whipped botanical body butters, paired with breathable robes designed for everyday luxury.";
 
-/** Default share image (1200x630), cropped from the body butter carousel photo. */
+/** Default share image (1200x630), cropped from the first homepage carousel photo. */
 export const SHARE_IMAGE = {
   url: "/og/rera-body.jpg",
   width: 1200,
   height: 630,
-  alt: "Rera body butters in Cranberry Fig + Lavender, True Blue, Vanilla and Lemon Dream",
+  alt: "Four Rera Body body butter jars on white steps, with green leaves",
 };
 
 type ShareImage = { url: string; alt?: string | null; width?: number; height?: number };

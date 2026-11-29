@@ -397,9 +397,9 @@ async function seedHomeSections(
     await marketing(
       "rera-body-butters.webp",
       2560,
-      1429,
-      221636,
-      "Rera body butters in Cranberry Fig + Lavender, True Blue, Vanilla and Lemon Dream, on stone and wood with lemons and dried roses",
+      1425,
+      95480,
+      "Four Rera Body body butter jars on white steps, with green leaves",
     ),
     await marketing(
       "rera-robes.webp",
