@@ -15,6 +15,7 @@ import type { RenderSection } from "@/server/services/home-sections";
 
 import { NewsletterForm } from "../newsletter-form";
 import { Price } from "../price";
+import { TickerTrack } from "./ticker-track";
 import { ProductGrid } from "../product-card";
 import { Stars } from "../stars";
 import { HeroRotator } from "./hero-rotator";
@@ -274,7 +275,6 @@ function TextImage({ d, ctx }: { d: SectionData<"TEXT_IMAGE">; ctx: Ctx }) {
 }
 
 function Ticker({ d }: { d: SectionData<"TICKER"> }) {
-  const items = [...d.items, ...d.items];
   return (
     <section
       aria-label="Announcements"
@@ -285,16 +285,7 @@ function Ticker({ d }: { d: SectionData<"TICKER"> }) {
           <li key={t}>{t}</li>
         ))}
       </ul>
-      <div
-        aria-hidden
-        className="flex w-max animate-[ticker_30s_linear_infinite] gap-10 whitespace-nowrap hover:[animation-play-state:paused] motion-reduce:animate-none"
-      >
-        {items.map((t, i) => (
-          <span key={i} className="text-sm tracking-wide uppercase">
-            {t} <span className="ml-10">✦</span>
-          </span>
-        ))}
-      </div>
+      <TickerTrack items={d.items} />
     </section>
   );
 }

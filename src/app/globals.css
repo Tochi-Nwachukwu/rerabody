@@ -123,6 +123,10 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* The store header is sticky: keep focused or linked-to elements clear of it (WCAG 2.4.11). */
+  html {
+    scroll-padding-top: 5rem;
+  }
   body {
     @apply bg-background text-foreground;
   }

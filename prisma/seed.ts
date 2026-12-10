@@ -601,6 +601,7 @@ async function seedSettings() {
           links: [
             { label: "Terms", href: "/terms" },
             { label: "Privacy", href: "/privacy" },
+            { label: "Accessibility", href: "/accessibility" },
           ],
         },
       ],

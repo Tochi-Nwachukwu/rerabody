@@ -367,6 +367,29 @@ export const PAGE_COPY: Record<string, { title: string; metaDescription: string;
         "If we change this policy, we'll update this page.",
       ),
     },
+    accessibility: {
+      title: "Accessibility",
+      metaDescription:
+        "How Rera Body makes its website usable for everyone, and how to tell us about a problem.",
+      body: rich(
+        "We want everyone to be able to shop at Rera Body, including people who use a screen reader, a keyboard, voice control or screen magnification.",
+        "## Our standard",
+        "We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA. This is the standard most often used to judge whether a website meets the Americans with Disabilities Act (ADA).",
+        "## What we do",
+        "- Every page can be used with a keyboard alone, and you can always see which item is selected.",
+        "- Images have text descriptions for screen readers.",
+        "- Text, buttons and form fields meet WCAG color contrast ratios.",
+        "- Moving content, like the homepage slideshow and the announcement strip, has a pause button and stays still if your device is set to reduce motion.",
+        "- Pages fit screens as narrow as 320 pixels, so they still work when you zoom in.",
+        "- Forms have clear labels and tell you what to fix if something is missing.",
+        "- We test the site with automated accessibility checks every time we change it.",
+        "## Known limits",
+        "- Payment happens on Stripe's secure checkout page, which Stripe builds and maintains.",
+        "- Some product photos show the writing on our jar labels. The product name, scent and size are always written on the page as well.",
+        "## Tell us about a problem",
+        "If anything on this site is hard to use, [send us a message](/contact) with the page and what happened. We'll help you place your order and work on a fix.",
+      ),
+    },
   };
 
 export const FAQ_COPY: { topic: string; question: string; answer: string }[] = [
