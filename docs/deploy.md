@@ -1,12 +1,12 @@
 # Deploying Rera Body
 
-This guide takes the store from this repository to a live site on Vercel with Neon Postgres, Cloudflare R2, Stripe and Resend. Do the steps in order. Allow about two hours the first time, plus waiting for DNS.
+This guide takes the store from this repository to a live site on Vercel with Neon (Postgres and Object Storage), Stripe and Resend. Do the steps in order. Allow about two hours the first time, plus waiting for DNS.
 
 ## 1. What you need
 
 - A Vercel account and the repository on GitHub.
 - A Neon (or any managed Postgres 16+) project.
-- A Cloudflare account with R2 enabled, and access to the store's domain DNS.
+- Access to the store's domain DNS.
 - A Stripe account in the country the business is registered in (see the open questions in `build-plan.md`; Paystack would replace Stripe behind the `PaymentProvider` interface).
 - A Resend account and DNS access for a sending subdomain such as `mail.<domain>`.
 
@@ -18,23 +18,15 @@ This guide takes the store from this repository to a live site on Vercel with Ne
    - **Direct**: use for `DIRECT_URL`. Prisma Migrate and the seed use it.
 3. The first migration creates the `pg_trgm` extension. Neon allows it; on other hosts make sure the database user may run `CREATE EXTENSION`.
 
-## 3. Images (Cloudflare R2)
+## 3. Images (Neon Object Storage)
 
-1. Create a bucket, for example `rerabody-media`.
-2. Connect a custom domain to the bucket (R2 → bucket → Settings → Custom Domains), for example `media.<domain>`. This becomes `NEXT_PUBLIC_MEDIA_URL=https://media.<domain>`.
-3. Create an R2 API token with **Object Read & Write** on that bucket. Note the access key id, secret and the account id.
-4. Add a CORS policy to the bucket so the admin can upload straight from the browser:
+Admin uploads go to a `public_read` bucket on the same Neon branch as the database. It is declared in `neon.ts`.
 
-   ```json
-   [
-     {
-       "AllowedOrigins": ["https://<store domain>"],
-       "AllowedMethods": ["PUT"],
-       "AllowedHeaders": ["content-type"],
-       "MaxAgeSeconds": 3600
-     }
-   ]
-   ```
+1. Run `neon deploy` in the repo. It creates the `media` bucket on the linked branch and writes `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3` and `AWS_REGION` into `.env`.
+2. `NEXT_PUBLIC_MEDIA_URL` is `<AWS_ENDPOINT_URL_S3>/media`.
+3. Nothing else to set up: Neon gives new buckets a CORS rule that allows browser uploads, and the app uploads every file with a one-year cache header. Vercel's image optimiser caches the resized copies, so the bucket is read rarely.
+
+To use Cloudflare R2 instead, set `STORAGE_DRIVER=r2` with `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, and a bucket CORS rule that allows `PUT` from the store origin with the `content-type` and `cache-control` headers.
 
 ## 4. Email (Resend)
 
@@ -66,13 +58,13 @@ Set these for Production (and Preview with test values). `src/env.ts` refuses to
 | `NEXT_PUBLIC_APP_URL` | `https://<store domain>` (no trailing slash) |
 | `STORE_CURRENCY` | `USD` |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | From step 5 |
-| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | From step 3 |
-| `NEXT_PUBLIC_MEDIA_URL` | `https://media.<domain>` |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION` | From step 3 (`.env` after `neon deploy`) |
+| `NEXT_PUBLIC_MEDIA_URL` | `<AWS_ENDPOINT_URL_S3>/media` |
 | `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `EMAIL_FROM_ORDERS`, `EMAIL_FROM_MARKETING` | From step 4 |
 | `CRON_SECRET` | `openssl rand -hex 24`. Vercel Cron sends it automatically |
 | `SEED_OWNER_EMAIL`, `SEED_OWNER_PASSWORD` | The owner's email and a strong first password (12+ characters). Remove after seeding |
 
-Leave `EMAIL_TRANSPORT`, `PAYMENT_PROVIDER` and `STORAGE_DRIVER` unset in production. Their defaults are `resend`, `stripe` and `r2`. The `fake`, `log` and `local` values are for development and tests only.
+Leave `EMAIL_TRANSPORT`, `PAYMENT_PROVIDER` and `STORAGE_DRIVER` unset in production. Their defaults are `resend`, `stripe` and `neon`. The `fake`, `log` and `local` values are for development and tests only.
 
 ## 7. First deploy
 

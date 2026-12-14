@@ -58,3 +58,4 @@ next-env.d.ts
 
 # Original full-size product photos (optimised copies live in public/products/)
 /product_images/
+.neon

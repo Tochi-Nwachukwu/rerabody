@@ -12,10 +12,9 @@ export function buildCsp(opts: {
   https: boolean;
 }) {
   const media = opts.mediaUrl ? new URL(opts.mediaUrl).origin : "";
-  const r2 =
-    opts.r2AccountId && opts.r2AccountId !== "placeholder"
-      ? `https://${opts.r2AccountId}.r2.cloudflarestorage.com`
-      : "https://*.r2.cloudflarestorage.com";
+  // Uploads go straight from the browser to the store. Neon serves reads and uploads from the
+  // same origin as the media URL; R2 takes uploads on its own API host.
+  const r2 = opts.r2AccountId ? `https://${opts.r2AccountId}.r2.cloudflarestorage.com` : "";
   const chat = {
     script: "https://embed.tawk.to https://*.tawk.to https://client.crisp.chat",
     connect: "https://*.tawk.to wss://*.tawk.to https://*.crisp.chat wss://*.crisp.chat",

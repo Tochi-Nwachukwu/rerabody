@@ -46,6 +46,18 @@ describe("security headers", () => {
     expect(csp).not.toContain("unsafe-eval");
   });
 
+  it("lets the browser upload to Neon storage through the media origin", () => {
+    const csp = buildCsp({
+      mediaUrl: "https://br-x.storage.c-9.us-east-2.aws.neon.tech/media",
+      dev: false,
+      https: true,
+    });
+    expect(csp).toContain(
+      "connect-src 'self' https://br-x.storage.c-9.us-east-2.aws.neon.tech https://",
+    );
+    expect(csp).not.toContain("r2.cloudflarestorage.com");
+  });
+
   it("adds HSTS only on https", () => {
     const keys = (https: boolean) => securityHeaders({ dev: false, https }).map((h) => h.key);
     expect(keys(true)).toContain("Strict-Transport-Security");

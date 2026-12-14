@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
   async headers() {
     const headers = securityHeaders({
       mediaUrl,
-      r2AccountId: process.env.R2_ACCOUNT_ID,
+      r2AccountId: process.env.STORAGE_DRIVER === "r2" ? process.env.R2_ACCOUNT_ID : undefined,
       dev: process.env.NODE_ENV === "development",
       https: (process.env.NEXT_PUBLIC_APP_URL ?? "").startsWith("https://"),
     });
