@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import { Download, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -20,6 +20,7 @@ import {
   saveShippingMethodAction,
   sendTestEmailAction,
 } from "@/server/actions/settings";
+import { exportWaitlistAction } from "@/server/actions/waitlist";
 
 type Method = {
   id?: string;
@@ -68,11 +69,13 @@ export function SettingsForms({
   logo,
   methods,
   currency,
+  waitlistCount,
 }: {
   settings: SiteSettings;
   logo: ImageValue;
   methods: Method[];
   currency: string;
+  waitlistCount: number;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -89,6 +92,7 @@ export function SettingsForms({
   const [carriers, setCarriers] = useState(settings.tracking.carriers);
   const [chat, setChat] = useState(settings.chatWidget);
   const [giftSets, setGiftSets] = useState(settings.giftSets);
+  const [comingSoon, setComingSoon] = useState(settings.comingSoon);
   const [editing, setEditing] = useState<Method | null>(null);
 
   function save(parts: { key: keyof SiteSettings; value: unknown }[], message = "Settings saved") {
@@ -104,9 +108,10 @@ export function SettingsForms({
   }
 
   return (
-    <Tabs defaultValue="store">
+    <Tabs defaultValue={settings.comingSoon.enabled ? "coming-soon" : "store"}>
       <TabsList className="mb-4 w-full justify-start overflow-x-auto">
         <TabsTrigger value="store">Store</TabsTrigger>
+        <TabsTrigger value="coming-soon">Coming soon</TabsTrigger>
         <TabsTrigger value="shipping">Shipping</TabsTrigger>
         <TabsTrigger value="gift-sets">Gift sets</TabsTrigger>
         <TabsTrigger value="notifications">Notifications</TabsTrigger>
@@ -244,6 +249,88 @@ export function SettingsForms({
         >
           Save store settings
         </Button>
+      </TabsContent>
+
+      <TabsContent value="coming-soon" className="flex flex-col gap-6">
+        <Panel
+          title="Coming soon page"
+          description="While this is on, visitors see a waitlist page instead of the store. You still see the store while signed in to the admin. Policy pages stay open."
+        >
+          <Field orientation="horizontal">
+            <Switch
+              id="cs-on"
+              checked={comingSoon.enabled}
+              onCheckedChange={(v) => setComingSoon({ ...comingSoon, enabled: v })}
+            />
+            <FieldLabel htmlFor="cs-on">Show the coming soon page to visitors</FieldLabel>
+          </Field>
+          <TextField
+            id="cs-heading"
+            label="Heading"
+            maxLength={120}
+            value={comingSoon.heading}
+            onChange={(e) => setComingSoon({ ...comingSoon, heading: e.target.value })}
+          />
+          <TextAreaField
+            id="cs-message"
+            label="Message"
+            maxLength={500}
+            value={comingSoon.message}
+            onChange={(e) => setComingSoon({ ...comingSoon, message: e.target.value })}
+          />
+          <TextField
+            id="cs-notify"
+            label="Send new signups to"
+            type="email"
+            description="Gets an email each time someone joins the waitlist. Leave empty for no emails."
+            value={comingSoon.notifyEmail}
+            onChange={(e) => setComingSoon({ ...comingSoon, notifyEmail: e.target.value })}
+          />
+          <Button
+            className="self-start"
+            disabled={pending}
+            onClick={() =>
+              save(
+                [{ key: "comingSoon", value: comingSoon }],
+                comingSoon.enabled
+                  ? "Saved. Visitors see the coming soon page within a minute."
+                  : "Saved. The store is open to visitors within a minute.",
+              )
+            }
+          >
+            Save
+          </Button>
+        </Panel>
+        <Panel
+          title="Waitlist"
+          description="People who joined from the coming soon page. They are also on the mailing list."
+        >
+          <p className="text-sm">
+            <span className="text-2xl font-semibold">{waitlistCount}</span>{" "}
+            {waitlistCount === 1 ? "person" : "people"} on the waitlist
+          </p>
+          <Button
+            variant="outline"
+            className="self-start"
+            disabled={pending || waitlistCount === 0}
+            onClick={() =>
+              start(async () => {
+                const res = await exportWaitlistAction({});
+                if (!res.ok) return setError(res.error);
+                const url = URL.createObjectURL(
+                  new Blob([res.data.csv], { type: "text/csv;charset=utf-8" }),
+                );
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = res.data.filename;
+                a.click();
+                URL.revokeObjectURL(url);
+              })
+            }
+          >
+            <Download /> Download waitlist (CSV)
+          </Button>
+        </Panel>
       </TabsContent>
 
       <TabsContent value="shipping" className="flex flex-col gap-6">

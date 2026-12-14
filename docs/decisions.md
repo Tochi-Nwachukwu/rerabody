@@ -222,3 +222,11 @@ All storefront text lives in `prisma/content.ts`. `prisma/apply-content.ts` writ
 | Contact email | Cleared (was `hello@example.com`), so the contact page shows only the form until the owner sets one in Settings | Contact page |
 | Vanilla shimmer | Taken from the 16 oz label ("16oz shimmer"); assumed for every size | Vanilla product page, homepage feature |
 | "Most loved" badge | Replaced with "With shimmer"; there were no sales figures to back it | Homepage |
+
+## Coming soon and waitlist (2026-12-15)
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Gate | `src/proxy.ts` rewrites storefront paths to `/coming-soon` while Settings → Coming soon is on. Open paths are listed in `src/lib/coming-soon.ts` (admin, APIs, files, email links, policy pages). The switch is read from the database and cached 15 seconds per server | The URL stays the same, so links shared before launch work afterwards. No deploy is needed to open the store |
+| Staff preview | Staff with an unexpired session see the real store. The proxy looks the session token up directly instead of calling Better Auth, which fails inside the proxy | The owner can finish the store while visitors see the waitlist |
+| Waitlist | A newsletter subscriber with `source = "waitlist"`. Each signup gets a confirmation (marketing stream, unsubscribe link) and the store gets an alert at `comingSoon.notifyEmail` (default support@rerabody.com). Both are deduplicated per subscriber. Settings shows the count and a CSV download | One list to email at launch; joining twice sends nothing |

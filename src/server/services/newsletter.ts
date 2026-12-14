@@ -5,20 +5,22 @@ import { generateToken, hashToken, tokenMatchesHash } from "@/server/tokens";
  * Subscribes an address. Returns the subscriber and whether a welcome email
  * should go out. The caller responds the same either way (rule 13).
  */
-export async function subscribe(prisma: PrismaClient, email: string) {
+export async function subscribe(prisma: PrismaClient, email: string, source?: "waitlist") {
   const normalised = email.trim().toLowerCase();
   const existing = await prisma.newsletterSubscriber.findUnique({ where: { email: normalised } });
   if (existing) {
-    if (existing.status !== "SUBSCRIBED") {
+    const resubscribe = existing.status !== "SUBSCRIBED";
+    const tagSource = source && !existing.source;
+    if (resubscribe || tagSource) {
       await prisma.newsletterSubscriber.update({
         where: { id: existing.id },
-        data: { status: "SUBSCRIBED" },
+        data: { status: "SUBSCRIBED", ...(tagSource ? { source } : {}) },
       });
     }
     return { subscriber: existing, isNew: false };
   }
   const subscriber = await prisma.newsletterSubscriber.create({
-    data: { email: normalised, tokenHash: hashToken(generateToken()) },
+    data: { email: normalised, tokenHash: hashToken(generateToken()), source: source ?? null },
   });
   return { subscriber, isNew: true };
 }

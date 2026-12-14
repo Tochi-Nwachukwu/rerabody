@@ -37,6 +37,20 @@ export const settingSchemas = {
   giftSets: z.object({
     boxFee: z.number().int().min(0).max(100000).default(500),
   }),
+  // Before launch: visitors see a waitlist page instead of the store. Signed-in staff still see
+  // the store. Each signup is emailed to notifyEmail.
+  comingSoon: z.object({
+    enabled: z.boolean().default(false),
+    heading: z.string().trim().max(120).default("Something rich is on its way"),
+    message: z
+      .string()
+      .trim()
+      .max(500)
+      .default(
+        "Rera Body opens soon: whipped body butters made by hand from natural ingredients, and breathable robes in prints you'll love. Join the waitlist and we'll email you the day we open.",
+      ),
+    notifyEmail: z.string().trim().max(200).default("support@rerabody.com"),
+  }),
   tracking: z.object({
     // urlPattern uses {tracking} as the placeholder, e.g. https://carrier.example/track/{tracking}
     carriers: z

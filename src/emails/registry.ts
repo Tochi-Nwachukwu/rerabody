@@ -16,6 +16,7 @@ import SettingsTest from "./settings-test";
 import { LowStock, StaffInvite } from "./staff-emails";
 import { TicketReceived, TicketReply } from "./ticket-emails";
 import VerifyEmail from "./verify-email";
+import { WaitlistJoined, WaitlistWelcome } from "./waitlist-emails";
 import Welcome from "./welcome";
 
 export type EmailStream = "orders" | "marketing";
@@ -115,6 +116,16 @@ export const emailTemplates = {
     subject: (p) =>
       `Low stock: ${p.productName}${p.variantLabel !== "Default" ? ` (${p.variantLabel})` : ""}`,
     stream: "orders",
+  }),
+  "waitlist-joined": define({
+    component: WaitlistJoined,
+    subject: (p) => `Waitlist: ${p.email} joined`,
+    stream: "orders",
+  }),
+  "waitlist-welcome": define({
+    component: WaitlistWelcome,
+    subject: () => "You're on the Rera Body waitlist",
+    stream: "marketing",
   }),
   "order-refunded": define({
     component: OrderRefunded,

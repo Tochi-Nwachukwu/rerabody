@@ -820,6 +820,8 @@ model NewsletterSubscriber {
   id        String           @id @default(cuid())
   email     String           @unique
   status    SubscriberStatus @default(SUBSCRIBED)
+  /// Where they signed up: null for the newsletter form, "waitlist" for the coming soon page.
+  source    String?
   tokenHash String           @unique
   createdAt DateTime         @default(now())
   updatedAt DateTime         @updatedAt

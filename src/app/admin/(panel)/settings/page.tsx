@@ -6,15 +6,17 @@ import { env } from "@/env";
 import { parseAllSettings } from "@/lib/settings";
 import { requirePagePermission } from "@/server/auth/session";
 import { db } from "@/server/db";
+import { waitlistCount } from "@/server/services/waitlist";
 
 export const metadata: Metadata = { title: "Settings" };
 
 // A28
 export default async function SettingsPage() {
   await requirePagePermission("settings.manage");
-  const [rows, methods] = await Promise.all([
+  const [rows, methods, waitlist] = await Promise.all([
     db.siteSetting.findMany(),
     db.shippingMethod.findMany({ orderBy: { price: "asc" } }),
+    waitlistCount(db),
   ]);
   const settings = parseAllSettings(rows);
   const logo = settings.store.logoMediaId
@@ -30,6 +32,7 @@ export default async function SettingsPage() {
         settings={settings}
         logo={logo}
         currency={env.STORE_CURRENCY}
+        waitlistCount={waitlist}
         methods={methods.map((m) => ({
           id: m.id,
           name: m.name,
