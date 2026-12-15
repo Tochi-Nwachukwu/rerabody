@@ -41,13 +41,13 @@ export const settingSchemas = {
   // the store. Each signup is emailed to notifyEmail.
   comingSoon: z.object({
     enabled: z.boolean().default(false),
-    heading: z.string().trim().max(120).default("Something rich is on its way"),
+    heading: z.string().trim().max(120).default("Almost ready for you"),
     message: z
       .string()
       .trim()
       .max(500)
       .default(
-        "Rera Body opens soon: whipped body butters made by hand from natural ingredients, and breathable robes in prints you'll love. Join the waitlist and we'll email you the day we open.",
+        "Rich body butters in Lemon Dream, Vanilla and Cranberry Fig + Lavender. Long wrap robes with pockets deep enough to actually use. We're putting the last touches on the shop. Leave your email and you'll hear from us the day the doors open.",
       ),
     notifyEmail: z.string().trim().max(200).default("support@rerabody.com"),
   }),

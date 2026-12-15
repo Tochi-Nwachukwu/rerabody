@@ -47,7 +47,7 @@ export default async function ComingSoonPage() {
           className="h-16 w-auto sm:h-20"
         />
         <div className="flex flex-col gap-4">
-          <p className="text-sm font-medium tracking-[0.2em] uppercase">Coming soon</p>
+          <p className="text-sm font-medium tracking-[0.2em] uppercase">Opening soon</p>
           <h1 className="font-serif text-4xl leading-tight font-medium text-balance sm:text-5xl">
             {heading}
           </h1>

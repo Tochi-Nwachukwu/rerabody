@@ -14,8 +14,8 @@ export function WaitlistForm() {
   if (state === "done") {
     return (
       <p role="status" className="rounded-lg bg-white/10 px-4 py-3 text-base">
-        You&apos;re on the list. Check your inbox for a confirmation, and we&apos;ll email you the
-        day we open.
+        You&apos;re on the list. A confirmation is on its way to your inbox, and we&apos;ll write
+        again the day the doors open.
       </p>
     );
   }
@@ -53,7 +53,7 @@ export function WaitlistForm() {
           disabled={state === "busy"}
           className="h-11 bg-white px-6 text-base text-neutral-900 hover:bg-white/90 focus-visible:ring-white/60"
         >
-          {state === "busy" ? "Joining…" : "Join the waitlist"}
+          {state === "busy" ? "Adding you…" : "Tell me when you open"}
         </Button>
       </div>
       {state === "error" ? (
@@ -62,7 +62,7 @@ export function WaitlistForm() {
         </p>
       ) : null}
       <p id="waitlist-note" className="text-sm text-white/85">
-        One email when we open. Unsubscribe any time.
+        Just one email when we open. No spam, and you can unsubscribe any time.
       </p>
     </form>
   );
